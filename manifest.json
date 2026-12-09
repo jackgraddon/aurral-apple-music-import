@@ -1,7 +1,7 @@
 {
   "id": "apple-music-import",
   "name": "Apple Music Import",
-  "version": "1.11.1",
+  "version": "1.11.2",
   "api": 1,
   "description": "Imports your whole Apple Music library (playlists, liked songs, saved songs and albums) using your music.apple.com login. Choose which playlists to create in Aurral and let Aurral download whatever is missing.",
   "repository": "https://github.com/jackgraddon/aurral-apple-music-import",

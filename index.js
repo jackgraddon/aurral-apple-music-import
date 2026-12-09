@@ -431,12 +431,18 @@ async function gate({ settings, api, libraryFolder }) {
   let reason = null;
   const maxQ = settings.maxQueued === undefined || settings.maxQueued === "" ? 1000 : Number(settings.maxQueued);
   if (maxQ > 0) {
-    const st = await aurral(api, "GET", "/playlists/status");
-    if (st.ok) {
-      const q = (n) => (Number(n?.pending) || 0) + (Number(n?.downloading) || 0);
-      const depth = q(st.data.stats) + q(st.data.staticStats) + q(st.data.flowStats);
-      if (depth >= maxQ) reason = `Aurral already has ${depth} downloads waiting (limit ${maxQ})`;
+    // The live download queue. The counts in /playlists/status are a snapshot that can lag far behind.
+    let depth = null;
+    const live = await aurral(api, "GET", "/requests/page?view=queue&pageSize=1");
+    if (live.ok && Number.isFinite(Number(live.data?.total))) depth = Number(live.data.total);
+    else {
+      const st = await aurral(api, "GET", "/playlists/status");
+      if (st.ok) {
+        const q = (n) => (Number(n?.pending) || 0) + (Number(n?.downloading) || 0);
+        depth = q(st.data.stats) + q(st.data.staticStats) + q(st.data.flowStats);
+      }
     }
+    if (depth !== null && depth >= maxQ) reason = `Aurral already has ${depth} downloads waiting (limit ${maxQ})`;
   }
   const minGb = settings.minFreeGb === undefined || settings.minFreeGb === "" ? 20 : Number(settings.minFreeGb);
   if (!reason && minGb > 0 && libraryFolder) {
