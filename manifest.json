@@ -1,0 +1,140 @@
+{
+  "id": "apple-music-import",
+  "name": "Apple Music Import",
+  "version": "1.11.1",
+  "api": 1,
+  "description": "Imports your whole Apple Music library (playlists, liked songs, saved songs and albums) using your music.apple.com login. Choose which playlists to create in Aurral and let Aurral download whatever is missing.",
+  "repository": "https://github.com/jackgraddon/aurral-apple-music-import",
+  "uses": [
+    "music.apple.com and api.music.apple.com",
+    "Your Apple Music library, playlists and ratings",
+    "Aurral's API (creates playlists, requests albums)"
+  ],
+  "settings": [
+    {
+      "key": "connection",
+      "label": "Apple Music login",
+      "type": "password",
+      "required": true,
+      "help": "Sign in at music.apple.com, open dev tools > Network, click an amp-api request, Copy as cURL, paste here. See README.md. Pasting just the media-user-token works too."
+    },
+    {
+      "key": "importEverything",
+      "label": "Full library",
+      "type": "boolean",
+      "help": "Imports everything below. Untick it to choose parts."
+    },
+    {
+      "key": "importLikedSongs",
+      "label": "Liked songs",
+      "type": "boolean",
+      "help": "Becomes a playlist in Aurral. Aurral doesn't let plugins mark favorites, so open the \"Apple Music - Liked Songs\" playlist and like the songs there yourself."
+    },
+    {
+      "key": "importSavedSongs",
+      "label": "Saved songs",
+      "type": "boolean",
+      "help": "Added to Aurral's library, not as a playlist, when the download option below is on."
+    },
+    {
+      "key": "importSavedAlbums",
+      "label": "Saved albums",
+      "type": "boolean",
+      "help": "Added to Aurral's library when the download option below is on."
+    },
+    {
+      "key": "importCreatedPlaylists",
+      "label": "Playlists you created",
+      "type": "boolean"
+    },
+    {
+      "key": "importSavedPlaylists",
+      "label": "Playlists you saved",
+      "type": "boolean",
+      "help": "Playlists from Apple Music or other people that you added to your library."
+    },
+    {
+      "key": "playlistFilter",
+      "label": "Only playlists containing (optional)",
+      "type": "text",
+      "help": "Narrows the two playlist boxes: words from playlist names, separated by commas. Blank means all."
+    },
+    {
+      "key": "storefront",
+      "label": "Storefront",
+      "type": "text",
+      "help": "Two-letter country code, for example us. Blank uses your account's storefront."
+    },
+    {
+      "key": "syncPlaylists",
+      "label": "Keep imported playlists synced",
+      "type": "boolean"
+    },
+    {
+      "key": "keepAurralCovers",
+      "label": "Keep Aurral's own playlist covers",
+      "type": "boolean",
+      "help": "Leave this off to copy each playlist's cover from Apple Music. A cover you change in Aurral is never replaced."
+    },
+    {
+      "key": "requestMissingAlbums",
+      "label": "Have Aurral download what's missing",
+      "type": "boolean",
+      "help": "Requests saved albums and songs that Aurral doesn't have. Whole albums when you saved most of an album, single songs otherwise."
+    },
+    {
+      "key": "maxRequestsPerRun",
+      "label": "Max requests per run",
+      "type": "number",
+      "help": "Default 500. Big libraries finish over several runs."
+    },
+    {
+      "key": "maxQueued",
+      "label": "Pause while this many downloads are waiting",
+      "type": "number",
+      "help": "Protects Aurral's downloader. Requests and playlist imports pause while its queue is this long. Default 1000. 0 means no limit."
+    },
+    {
+      "key": "minFreeGb",
+      "label": "Stop below this much free disk space (GB)",
+      "type": "number",
+      "help": "Pauses requests when the Library folder's disk has less free space. Default 20. 0 turns it off."
+    },
+    {
+      "key": "runInitialImport",
+      "label": "Run an initial import when the connection test passes",
+      "type": "boolean",
+      "help": "Pressing Test then also starts importing everything ticked above, in the background. Happens once; later runs happen every hour."
+    }
+  ],
+  "test": true,
+  "importList": {
+    "label": "Apple Music",
+    "hosts": [
+      "music.apple.com"
+    ]
+  },
+  "schedule": "1h",
+  "apiAccess": true,
+  "actions": [
+    {
+      "id": "syncLibrary",
+      "label": "Sync Apple Music library",
+      "target": "playlist",
+      "admin": true,
+      "background": true
+    },
+    {
+      "id": "matchReport",
+      "label": "Check Apple Music album matches",
+      "target": "playlist",
+      "admin": true
+    },
+    {
+      "id": "resetProgress",
+      "label": "Forget Apple Music import progress",
+      "target": "playlist",
+      "admin": true
+    }
+  ]
+}
